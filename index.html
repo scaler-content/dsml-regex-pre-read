@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex | Pre-read</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#f7f8fc;color:#1e2a3a;min-height:100vh;position:relative;overflow-x:hidden}
+#math-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sym{position:absolute;font-family:'JetBrains Mono',Consolas,monospace;color:#4f6e12;animation:rise linear infinite;white-space:nowrap;user-select:none}
+@keyframes rise{0%{transform:translateY(105vh) rotate(0);opacity:0}5%{opacity:1}95%{opacity:1}100%{transform:translateY(-12vh) rotate(22deg);opacity:0}}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,110,18,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(79,110,18,.045) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.container{max-width:880px;margin:0 auto;padding:48px 28px 72px;position:relative;z-index:1}
+.header{background:linear-gradient(135deg,#22300a 0%,#4f6e12 55%,#6b8f1a 100%);border-radius:18px;padding:44px 52px;margin-bottom:36px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.header::before{content:'.*?';position:absolute;right:-6px;top:-18px;font-size:150px;font-family:'JetBrains Mono',Consolas,monospace;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.header::after{content:'\\d{3}  •  [.-]  •  ^…$  •  \\b  •  (?P<name>)';position:absolute;bottom:14px;left:28px;font-size:22px;color:rgba(255,255,255,.08);letter-spacing:12px;font-family:'JetBrains Mono',Consolas,monospace;pointer-events:none;white-space:nowrap}
+.badge{display:inline-block;background:rgba(255,255,255,.13);color:#dcecb8;font-size:11px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:18px}
+.header h1{color:#fff;font-size:30px;font-weight:700;line-height:1.25;margin-bottom:10px}
+.header .sub{color:#dcecb8;font-size:14.5px;opacity:.85}
+.section{background:#fff;border-radius:14px;padding:36px 40px;margin-bottom:24px;box-shadow:0 2px 14px rgba(0,0,0,.06);border-left:5px solid #6b8f1a;position:relative;overflow:hidden}
+.section::after{content:attr(data-sym);position:absolute;right:22px;bottom:6px;font-size:64px;font-family:'JetBrains Mono',Consolas,monospace;color:#6b8f1a;opacity:.07;pointer-events:none;line-height:1}
+h2{color:#22300a;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#eef6dc;color:#4f6e12;font-size:13px;font-weight:700;border-radius:8px;flex-shrink:0}
+.intro{color:#5f7380;font-style:italic;font-size:13.5px;line-height:1.65;margin:14px 0 20px;padding-left:14px;border-left:3px solid #c6df98}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead tr{background:#eef6dc}
+th{padding:11px 16px;text-align:left;font-weight:600;color:#22300a;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+tbody tr{border-bottom:1px solid #eef0f5}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafbfd}
+td{padding:14px 16px;vertical-align:top;line-height:1.65;color:#2a3a4a}
+td.topic{font-weight:600;color:#4f6e12;width:210px}
+ul.uses{list-style:none}
+ul.uses li{padding:13px 0 13px 20px;border-bottom:1px solid #eef0f5;font-size:13.5px;line-height:1.65;position:relative;color:#2a3a4a}
+ul.uses li:last-child{border-bottom:none}
+ul.uses li::before{content:'\25B8';position:absolute;left:0;top:14px;color:#6b8f1a;font-size:11px}
+ul.uses li strong{color:#22300a}
+.setup{display:flex;flex-direction:column;gap:12px}
+.card{background:#f6fbec;border:1px solid #c6df98;border-radius:10px;padding:16px 20px}
+.card h3{font-size:14px;font-weight:600;color:#4f6e12;margin-bottom:6px}
+.card p{font-size:13px;color:#4f6470;line-height:1.65}
+pre{background:#1e2533;color:#e6edf3;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;line-height:1.6;padding:14px 16px;border-radius:8px;margin-top:10px;overflow-x:auto}
+code{background:#eef6dc;color:#4f6e12;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.card a{color:#4f6e12;font-weight:600}
+.footer{text-align:center;color:#90a4ae;font-size:12px;margin-top:44px;letter-spacing:.3px}
+@media (max-width:640px){.header{padding:32px 26px}.header h1{font-size:23px}.section{padding:26px 20px}td.topic{width:auto}td,th{padding:10px}}
+@media (prefers-reduced-motion:reduce){.sym{animation:none;display:none}}
+</style></head><body>
+<div id="math-bg" aria-hidden="true"></div>
+<div class="container">
+<header class="header"><div class="badge">Pre-read · Advanced Analytics with Python</div>
+<h1>Regex<br>Extracting Structure from Messy Text</h1><div class="sub">Read this before class. It takes about 10 minutes.</div></header>
+<section class="section" data-sym="\d+"><h2><span class="num">1</span>What's Happening in This Lecture</h2>
+<p class="intro">Here's a sneak peek at everything we cover today. The whole lecture uses one small dataset, a column of messy contact records. We learn the pattern syntax on single strings, then use it on a DataFrame column to turn the messy text into a clean table.</p>
+<table><thead><tr><th>Topic</th><th>What It Covers</th></tr></thead><tbody><tr><td class="topic">Introduction &amp; Analyst Use Cases</td><td>A regular expression is a small pattern-matching language for text. Almost every regex task an analyst meets is one of three jobs: <strong>extract</strong>, <strong>validate</strong> or <strong>mask</strong>. We open with an email check that would take a page of <code>if</code>/<code>else</code> without regex and one line with it.</td></tr><tr><td class="topic">Special Characters &amp; Character Classes</td><td>The building blocks: the wildcard <code>.</code>, escaping with <code>\</code>, the classes <code>\d \w \s</code> (and their opposites), your own sets like <code>[a-z]</code> and <code>[.-]</code>, negation with <code>[^ ]</code>, and the anchors <code>^ $ \b</code> that match a position rather than a character.</td></tr><tr><td class="topic">Quantifiers &amp; Groups</td><td>How many times a piece may repeat (<code>* + ? {n}</code>), grouping with <code>( )</code>, and "either/or" with <code>|</code>. You'll learn the most common cause of a pattern capturing too much, and why a pattern that's too loose can quietly return wrong data without any error.</td></tr><tr><td class="topic">The <code>re</code> Module</td><td>The four functions you'll actually use: <code>search</code> (first match), <code>findall</code> (every match), <code>sub</code> (find and replace, which does most of the cleaning work) and <code>split</code>. Also the <code>IGNORECASE</code> flag and a common surprise with <code>re.match</code>.</td></tr><tr><td class="topic">Pandas <code>.str</code> Methods with Regex</td><td>The <code>.str</code> methods you already know, now given a pattern: <code>.str.contains</code> to filter rows, <code>.str.extract</code> to pull a field into a new column, and <code>.str.replace</code> to clean and mask PII. All of them work on a whole column at once, with no loop.</td></tr><tr><td class="topic">Named Groups &amp; Structured Extraction</td><td>The final result of the lecture: one pattern with labelled groups, <code>(?P&lt;name&gt;...)</code>, passed to <code>.str.extract</code>, turns a column of mixed-up text into a clean table with name, phone, email and zip-code columns.</td></tr></tbody></table></section>
+<section class="section" data-sym="[a-z]"><h2><span class="num">2</span>Real-World Use Cases</h2>
+<ul class="uses" style="margin-top:14px"><li><strong>Introduction</strong>: A CRM export has 80,000 "notes" entries in which agents typed phone numbers, order IDs and emails in any format. Regex is how the analyst gets those fields out without reading each row.</li><li><strong>Character Classes &amp; Anchors</strong>: Before loading a lead list into the CRM, an analyst flags every pincode that isn't exactly six digits. An anchored pattern with <code>^</code> and <code>$</code> catches entries like <code>"5600 01"</code> and <code>"560001x"</code>.</li><li><strong>Quantifiers &amp; Groups</strong>: Phone numbers arrive as <code>615-555-7164</code> and <code>560.555.5153</code>. One pattern with a quantifier and the set <code>[.-]</code> matches both formats, so the analyst doesn't need two separate cleaning rules.</li><li><strong>The <code>re</code> Module</strong>: Before sharing a support-ticket sample with a vendor, the analyst runs <code>re.sub</code> to replace every phone number with <code>###-###-7164</code>. The last four digits stay so the vendor can still tell records apart.</li><li><strong>Pandas <code>.str</code> + Regex</strong>: A messy export puts name, phone and email in one column. Four <code>.str.extract</code> lines produce a clean table in seconds, and the same code runs again on next month's file without changes.</li><li><strong>Named Groups</strong>: An analytics engineer parses web-server log lines into a <code>timestamp</code> / <code>status</code> / <code>endpoint</code> table with one named-group pattern. The regex also serves as documentation of the log format for the rest of the team.</li></ul></section>
+<section class="section" data-sym="→"><h2><span class="num">3</span>Prerequisites from the Previous Class</h2>
+<p class="intro">Regex builds directly on string handling from the <strong>Python module</strong> and the <code>.str</code> accessor from the <strong>Pandas module</strong>. Make sure these are fresh, because the second half of class uses them on a real column.</p>
+<table><thead><tr><th>Topic</th><th>What to Recall</th></tr></thead><tbody><tr><td class="topic">Strings &amp; string methods</td><td>Indexing, <code>.split()</code>, <code>.replace()</code>, <code>.upper()</code> and <code>.strip()</code>. Regex is what you use when these fixed-text methods aren't flexible enough, so know what they can and can't do.</td></tr><tr><td class="topic">The <code>.str</code> accessor in pandas</td><td>From the Pandas module: <code>df["col"].str.contains("word")</code> and <code>.str.split()</code> on plain text. Today the same methods accept a pattern instead of a fixed word.</td></tr><tr><td class="topic">Boolean filtering</td><td><code>df[df["col"].str.contains(...)]</code> keeps only the rows where the condition is <code>True</code>. Regex filters return the same kind of True/False mask.</td></tr><tr><td class="topic">Missing values (<code>NaN</code>)</td><td>Spotting and filtering them with <code>.isna()</code>. <code>.str.extract</code> returns <code>NaN</code> when a row doesn't match, which is useful for finding badly formatted records.</td></tr><tr><td class="topic">Escape characters in strings</td><td>That <code>"\n"</code> is a newline. Regex uses a lot of backslashes, and in class you'll see why every pattern is written as a raw string: <code>r"..."</code>.</td></tr></tbody></table></section>
+<section class="section" data-sym="re"><h2><span class="num">4</span>Environment Setup</h2>
+<div class="setup"><div class="card"><h3>🛠 Tool: Google Colab (or local Jupyter)</h3><p>No installs needed. <code>re</code> is part of Python's standard library and pandas is already in Colab.</p></div><div class="card"><h3>🔎 Tool: <a href="https://regex101.com" target="_blank" rel="noopener">regex101.com</a></h3><p>Keep this open in a second tab during class. Paste text on the left and type a pattern on top; it highlights every match and explains each part of the pattern. <strong>Before class, set the "Flavor" on the left to Python</strong>, because the default flavour behaves slightly differently.</p></div><div class="card"><h3>📋 Today's dataset (paste before class)</h3><p>A small inline DataFrame with no download. Run this cell so it's ready:</p><pre>import re
+import pandas as pd
+
+contacts = pd.DataFrame({"raw": [
+    "Dave Martin, 615-555-7164, davemartin@bogusemail.com, 173 Main St Springfield RI 55924",
+    "Charles Harris, 800-555-5669, charlesharris@bogusemail.com, 969 High St Atlantis VA 34075",
+    "Eric Williams, 560.555.5153, ericw@bogusemail.com, 806 1st St Faketown AK 86847",
+    "Jennifer Martin-White, 714-555-7405, jenniferwhite@bogusemail.com, 212 Cedar St Sunnydale CT 74983",
+]})
+contacts.head()</pre></div></div></section>
+<div class="footer">Advanced Analytics with Python · Scaler DSML</div>
+</div>
+<script>
+(function(){var S=["\\d", "\\w", "\\s", "\\D", "\\b", ".", "\\.", ".*", ".*?", "+", "?", "{3}", "{2,3}", "[a-z]", "[A-Z]", "[0-9]", "[.-]", "[^0-9]", "^", "$", "( )", "|", "(?P<name>)", "re.search", "re.findall", "re.sub", "re.split", ".str.extract", ".str.contains", "r\"…\"", "\\d{3}[.-]\\d{4}", "@", "NaN", "###-###-7164", "Mr|Ms|Mrs"];var bg=document.getElementById('math-bg');
+for(var i=0;i<40;i++){var e=document.createElement('span');e.className='sym';e.textContent=S[Math.floor(Math.random()*S.length)];
+e.style.cssText='left:'+(Math.random()*100)+'%;font-size:'+(13+Math.random()*28)+'px;opacity:'+(0.035+Math.random()*0.055).toFixed(3)+';animation-duration:'+(22+Math.random()*45)+'s;animation-delay:'+(-Math.random()*65)+'s';bg.appendChild(e);}})();
+</script></body></html>
